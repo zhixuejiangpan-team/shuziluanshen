@@ -1,0 +1,18 @@
+{
+  "name": "zhixingjiangpan-digital-twin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "智行江畔 · 纯数字孪生独立版（本地 Three.js 与静态预览）",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check server.js && node --check js/config.js && node --check js/data.js && node --check js/fenglin-data.js && node --check js/vendor/GLTFLoader.js && node --check js/campus-calendar.js && node --check js/data-source.js && node --check js/network-data.js && node --check js/alarm-api.js && node --check js/themes.js && node --check js/scene-fx.js && node --check js/twin-app.js && node --check js/twin3d.js && node --check js/twin-overview.js && node --check js/response-ui.js && node --check js/settings.js",
+    "health": "node -e \"fetch('http://127.0.0.1:'+(process.env.PORT||7100)+'/health').then(r=>r.text()).then(console.log)\""
+  },
+  "engines": { "node": ">=18.0.0" },
+  "keywords": ["digital-twin", "three.js", "campus"],
+  "license": "UNLICENSED"
+}

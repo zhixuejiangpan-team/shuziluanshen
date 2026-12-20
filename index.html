@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="智行江畔数字孪生独立版：五校区三维场景、枫林 Blender 精细模型、七类网络图层、时间轴与本地应急处置。">
+  <meta name="theme-color" content="#061027">
+  <title>智行江畔 · 数字孪生</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23061027'/%3E%3Cpath d='M16 5l9 5v12l-9 5-9-5V10z' fill='none' stroke='%2300E5FF' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%2300E5FF'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('zxsj17_theme'); } catch (e) {}
+      if (['doodle', 'neon', 'draft'].indexOf(theme) < 0) theme = 'neon';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script src="js/vendor/Water.js"></script>
+  <script src="js/vendor/GLTFLoader.js"></script>
+  <link rel="stylesheet" href="css/twin.css">
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true"><div class="bg-paper"></div></div>
+
+  <header class="app-utility" aria-label="显示设置">
+    <button class="utility-btn" id="settingsOpen" type="button" aria-controls="settingsPanel" aria-expanded="false">主题与声音</button>
+  </header>
+
+  <main class="twin-shell" id="twinApp">
+    <section id="sec-twin" class="sec--twin" aria-labelledby="twinTitle">
+      <div class="twin-content">
+        <div class="twin-topbar">
+          <span class="twin-title" id="twinTitle">数字孪生</span>
+          <button class="twin-campus" id="twinCampusBtn" title="切换校区；双击回到枫林" type="button">枫林 ▾</button>
+          <div class="campus-menu" id="campusMenu" hidden>
+            <button data-campus="fenglin" type="button">枫林</button>
+            <button data-campus="ml_south" type="button">麦庐南</button>
+            <button data-campus="ml_north" type="button">麦庐北</button>
+            <button data-campus="jq_south" type="button">蛟桥南</button>
+            <button data-campus="jq_north" type="button">蛟桥北</button>
+          </div>
+          <span class="twin-clock" id="twinClock">--:--</span>
+          <span class="twin-wx" id="twinWx" title="本地演示天气"></span>
+          <div class="twin-scene" id="twinScene" aria-label="演示天气">
+            <button type="button" data-scene="live">天气实景</button>
+            <button type="button" data-scene="sunny">晴空高温</button>
+            <button type="button" data-scene="rain">雨夜</button>
+            <button type="button" data-scene="snow">雪天</button>
+          </div>
+          <div class="twin-seg" id="twinSeg" aria-label="预测时段"><span class="twin-seg-ind" id="twinSegInd"></span>
+            <button type="button" data-tier="0" class="on">现在</button>
+            <button type="button" data-tier="30">+30</button>
+            <button type="button" data-tier="60">+60</button>
+          </div>
+          <span class="twin-preview-tag" id="twinPreviewTag" hidden>预览中</span>
+          <label class="twin-demo"><input type="checkbox" id="twinDemo"> 演示模式 600×</label>
+        </div>
+
+        <div class="twin-netbar" id="twinNetbar" aria-label="数字孪生图层">
+          <button class="net-btn" data-net="life" type="button" aria-pressed="false">生活</button>
+          <button class="net-btn" data-net="edu" type="button" aria-pressed="false">教育</button>
+          <button class="net-btn" data-net="traffic" type="button" aria-pressed="false">交通</button>
+          <button class="net-btn" data-net="wifi" type="button" aria-pressed="false">校园网</button>
+          <button class="net-btn" data-net="teachers" type="button" aria-pressed="false">教师</button>
+          <button class="net-btn" data-net="emergency" type="button" aria-pressed="false">应急</button>
+          <button class="net-btn net-btn--all" data-net="all" type="button" aria-pressed="false">全网叠加</button>
+          <button class="alarm-btn" id="alarmBtn" type="button">紧急报警</button>
+          <button class="holo-dock-toggle" id="holoDockToggle" type="button" aria-pressed="false">显示全息控制台</button>
+          <button class="overview-back btn btn-ghost btn-sm" id="overviewBackBtn" hidden type="button">返回总览</button>
+        </div>
+
+        <div class="twin-main">
+          <div class="twin-list" id="twinList" hidden></div>
+          <div class="twin-mapwrap">
+            <div class="twin-overview-stage" id="twinOverviewStage" aria-label="校园三维场景"></div>
+            <div class="twin-network-panel" id="twinNetworkPanel" hidden></div>
+          </div>
+        </div>
+
+        <div class="twin-timeline" id="twinTimeline">
+          <span class="twin-tl-label" id="twinTlLabel">实时</span>
+          <input type="range" id="twinTl" min="360" max="1380" step="10" aria-label="时间轴 06:00-23:00">
+          <span class="twin-tl-time" id="twinTlTime">--:--</span>
+          <button class="twin-tl-now" id="twinTlNow" hidden type="button">回到现在</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="settings" id="settingsPanel" hidden aria-label="主题与声音设置">
+    <div class="settings-head"><h3>主题与声音</h3><button class="settings-close" id="settingsClose" type="button" aria-label="关闭设置">✕</button></div>
+    <div class="settings-body">
+      <div class="card settings-card"><h4>界面主题</h4><div id="themeSwitcherMount"></div></div>
+      <div class="card settings-card"><h4>交互音效</h4><label class="sound-setting"><input type="checkbox" id="soundToggle"> 开启交互音效（默认静音）</label></div>
+      <p class="settings-note">校园人流、网络、预警、天气与处置结果均为本地模拟，不连接真实校园监测或报警服务。</p>
+    </div>
+  </aside>
+  <div class="settings-backdrop" id="settingsBackdrop" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/fenglin-data.js?v=20261220-fenglin08"></script>
+  <script src="js/campus-calendar.js"></script>
+  <script src="js/data-source.js"></script>
+  <script src="js/network-data.js"></script>
+  <script src="js/alarm-api.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/scene-fx.js"></script>
+  <script src="js/twin3d.js"></script>
+  <script src="js/twin-overview.js?v=20261220-fenglin08"></script>
+  <script src="js/response-ui.js"></script>
+  <script src="js/twin-app.js"></script>
+  <script src="js/settings.js"></script>
+</body>
+</html>
